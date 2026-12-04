@@ -1,6 +1,6 @@
 # Explainable context assembly
 
-`assembleContext` combines the local Context Manager primitives into a single deterministic result:
+`assembleContext` combines local Context Manager primitives into a repeatable result when given the same ordered candidates, retrieval inputs, and budget. End-to-end reproducibility also requires workspace discovery to supply candidates in a stable order.
 
 - selected blocks and their selection reasons;
 - omitted blocks and the `budget` reason;

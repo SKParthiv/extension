@@ -1,7 +1,9 @@
 # PS Requirements Compliance Matrix
 
 Created: 2026-11-21
-Source: `docs/TrueFoundry_Forge-a-thon_compressed_UvvRJ9C.pdf`
+Source: `docs/PS_TEXT.md` (transcribed competition document)
+
+Historical competition traceability only. `docs/PRODUCT_CONSTITUTION.md` is the product source of truth; this matrix does not define or override product scope. Statuses are point-in-time claims, not current verification.
 
 ## Requirement Mapping
 
@@ -51,7 +53,7 @@ Source: `docs/TrueFoundry_Forge-a-thon_compressed_UvvRJ9C.pdf`
 | # | Requirement | PS Ref | Status | Files | Notes |
 |---|-------------|--------|--------|-------|-------|
 | 5.1 | Tokens appear as they arrive | PS p2 §5 | ⚠️ PARTIAL | `src/runtime/TrueForgeRuntime.ts` (model.message.delta), `src/runtime/NotTheLeastController.ts` (onRuntimeEvent) | Delta events emitted but end-to-end webview rendering not verified |
-| 5.2 | User can interrupt generation mid-flight | PS p2 §5 | ✅ PASS | `src/runtime/TrueForgeRuntime.ts` (cancel), `src/webview/ContextViewProvider.ts` (cancelTurn) | Cancels via TrueForge session cancel API |
+| 5.2 | User can interrupt generation mid-flight | PS p2 §5 | ✅ PASS | `src/runtime/TrueForgeRuntime.ts` (cancel), `src/webview/GenericViewProvider.ts` (cancelTurn) | Cancels via TrueForge session cancel API |
 | 5.3 | Editor never blocks | PS p2 §5 | ✅ PASS | `src/runtime/TrueForgeRuntime.ts` (async stream consumption) | Non-blocking async iteration |
 | 5.4 | No half-applied edits after cancellation | PS p2 §5 | ✅ PASS | `src/edits/EditProposal.ts`, `src/edits/InlineEditFlow.ts` | Edits are non-mutating until explicitly applied |
 ### 6. Flask Tasks (PS p8-9)
@@ -70,7 +72,7 @@ Source: `docs/TrueFoundry_Forge-a-thon_compressed_UvvRJ9C.pdf`
 | 7.1 | Agent loop must run on TrueForge | PS p3, p11 §2 | ✅ PASS | TrueForgeRuntime.ts | Uses SDK v0.185.0 |
 | 7.2 | No direct model provider call | PS p3, p11 §2 | ✅ PASS | Architecture | TrueForge owns all model interaction |
 | 7.3 | Must not depend on one provider | PS p3 | ✅ PASS | Configuration | baseUrl and agentName are configurable |
-| 7.4 | React Webview inside VS Code | PS p2, AGENTS.md | ✅ PASS | ContextViewProvider.ts | React-based sidebar webview |
+| 7.4 | React Webview inside VS Code | PS p2, AGENTS.md | ✅ PASS | GenericViewProvider.ts | React-based sidebar webview |
 | 7.5 | Native VS Code diff/editor APIs | AGENTS.md | ✅ PASS | VscodeDiffReview.ts | Uses vscode.diff, WorkspaceEdit |
 | 7.6 | SQLite Context Manager persistence | AGENTS.md | ✅ PASS | Database.ts | sql.js (WASM SQLite) |
 | 7.7 | Loopback-only MCP server | AGENTS.md | ✅ PASS | McpServer.ts | Binds to 127.0.0.1 |
@@ -80,6 +82,8 @@ Source: `docs/TrueFoundry_Forge-a-thon_compressed_UvvRJ9C.pdf`
 | 7.11 | Per-hunk approval for edits | AGENTS.md | ✅ PASS | EditProposal.ts, extension.ts | Individual hunk approval via QuickPick |
 | 7.12 | Thinking mode read-only | AGENTS.md | ✅ PASS | TrueForgeRuntime.ts | Rejects approvals in thinking mode |
 | 7.13 | Tool mode approval-gated | AGENTS.md | ✅ PASS | TrueForgeRuntime.ts | Tool mode required for approvals |
+| 7.14 | Separate estimated and reported usage | AGENTS.md | ✅ PASS | messages.ts, TrueForgeRuntime.ts | Usage events emitted separately |
+
 ### 8. Security Requirements (PS p11, AGENTS.md)
 
 | # | Requirement | PS Ref | Status | Files | Notes |
@@ -122,7 +126,7 @@ Source: `docs/TrueFoundry_Forge-a-thon_compressed_UvvRJ9C.pdf`
 | Not Yet Complete | 9 | 0 | 2 | 7 | 0 |
 
 **Legend:** ✅ PASS — implemented & verified | ⚠️ PARTIAL — partially implemented | ❌ FAIL — not implemented | 🔒 BLOCKED — depends on external prerequisite
-| 7.14 | Separate estimated and reported usage | AGENTS.md | ✅ PASS | messages.ts, TrueForgeRuntime.ts | Usage events emitted separately |
+
 ### 10. Multi-Panel UI (New - P0)
 
 | # | Requirement | PS Ref | Status | Files | Notes |

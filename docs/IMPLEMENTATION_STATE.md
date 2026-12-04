@@ -4,6 +4,8 @@ Date: 2026-11-23
 Target Repo: `SKParthiv/extension`  
 Branch: `skparthiv-trueforge-integration-audit`
 
+Historical snapshot from 2026-11-23. Re-verify statuses against the current branch before using this file as implementation state.
+
 ## Standing Rules Compliance
 
 - One fix per invocation.
@@ -29,7 +31,7 @@ Branch: `skparthiv-trueforge-integration-audit`
 
 ---
 
-## Active Fix: P01 — Context Eligibility Bug
+## Completed Fix: P01 — Context Eligibility Bug
 
 ### Problem Statement
 Currently, `selectContext` in `src/context/ContextSelector.ts` does not filter out inactive context candidates. Any block attached to a session (including `inbox`, `deferred`, `archived`, `excluded`, `resolved`) can be ordered and selected into the active prompt context if budget permits, or unconditionally if `pinned: true`.
@@ -55,7 +57,7 @@ Currently, `selectContext` in `src/context/ContextSelector.ts` does not filter o
 
 ---
 
-## Active Fix: P02 — Stale Edit Protection
+## Completed Fix: P02 — Stale Edit Protection
 
 ### Problem Statement
 Proposals generated against workspace files could be applied even if the file on disk or the active editor buffer had changed since the proposal was created. This created a race condition where newer user edits could be silently overwritten.
@@ -83,7 +85,7 @@ Proposals generated against workspace files could be applied even if the file on
 
 ---
 
-## Active Fix: P03 — Context Manager UI
+## Completed Fix: P03 — Context Manager UI
 
 ### Problem Statement
 Context Manager UI lacked interactive controls for editing independent block properties (priority, scope, status, pin, lock), explicit Inbox promotion, explicit Library management (Store, Move, Copy, Attach, Restore), and conflict/budget visualization. Inactive blocks or unpromoted inbox items needed clear segregation from active blocks.
@@ -117,7 +119,7 @@ Context Manager UI lacked interactive controls for editing independent block pro
 
 ---
 
-## Active Fix: P04 — Session Management & Persistence
+## Completed Fix: P04 — Session Management & Persistence
 
 ### Problem Statement
 Session management lacked explicit user controls to create and rename sessions, hydration of application-to-TrueForge runtime session mappings across extension reloads/database reopens, isolation of chat message transcripts between sessions, and safety guards preventing session switching/creation from corrupting active turns.

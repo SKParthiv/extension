@@ -20,7 +20,7 @@ The system has three horizontal layers and one cross-cutting vertical concern:
 │  ★ Deterministic, reproducible, owner of truth        │
 ├─────────────────────────────────────────────────────┤
 │                 Execution Layer                        │
-│  (Agent Runtime adapters: TrueForge, OpenAI, etc.)    │
+│  (TrueForge agent runtime; model configured there)    │
 │  ★ Autonomously decides HOW, never WHAT               │
 ├─────────────────────────────────────────────────────┤
 │              VS Code Extension Host                    │
@@ -107,7 +107,7 @@ All reads by the control layer and execution layer go through the current snapsh
 4. Facts are prioritized over assumptions. Decisions are included only for relevant work items.
 5. Conflicts (contradictory facts, or a fact contradicting an assumption) are detected and surfaced.
 
-**Current:** `ContextService` stores flat `context_blocks` with free-text `provenance`. No type discrimination. `ContextSelector` and `ContextAssembler` perform relevance-based selection with a budget but without deterministic guarantees. `ContextConflicts` detects conflicts between two blocks with the same key, but does not distinguish fact vs assumption contradictions.
+**Current:** `ContextService` stores flat `context_blocks` with free-text `provenance`. No type discrimination. `ContextSelector` is deterministic for the same ordered candidates and budget. End-to-end assembly can vary when workspace discovery supplies candidates in a different order; stable candidate discovery remains required for reproducibility. `ContextConflicts` detects conflicts between two blocks with the same key, but does not distinguish fact vs assumption contradictions.
 
 **OPEN — OWNER DECISION REQUIRED:** Add type field to `context_blocks` or create separate tables for facts, assumptions, inferences, and decisions?
 
@@ -126,45 +126,18 @@ The log is deterministic: same inputs produce the same log entries. Log entries 
 
 ## 3. Execution Layer
 
-### 3.1 Provider-Independent Agent Runtime Interface
+### 3.1 TrueForge Agent Runtime Boundary
 
-**Target:** A generic runtime contract that any AI provider can implement:
-
-```
-AgentRuntime {
-  createSession(config: SessionConfig): Promise<Session>
-  sendMessage(sessionId, message: Message): AsyncIterable<AgentEvent>
-  getCapabilities(): AgentCapabilities
-  cancel(sessionId): Promise<void>
-  setMode(mode: AgentMode): void
-  getConnectionState(): ConnectionState
-  onEvent(listener): Disposable
-}
-```
-
-Where `AgentEvent` is a discriminated union with provider-neutral types:
-- `model.message.delta` — streaming text/reasoning delta.
-- `model.message` — complete model message.
-- `tool.invocation` — tool call requested (with parsed arguments).
-- `tool.result` — tool execution result.
-- `tool.approval_required` — user approval needed for a tool call.
-- `turn.completed` — turn finished with final state.
-- `usage` — token consumption report.
-- `error` — error event.
-- `connection.changed` — connection state transition.
-
-No provider-specific types leak into the event union. Provider SDKs are imported only within adapter implementations.
+**Target:** The extension uses `@truefoundry/trueforge-sdk` to communicate with TrueForge. TrueForge owns the agent loop, model/provider selection, streaming, tools, approvals, and cancellation. Users configure models in TrueForge; the extension does not call model providers directly or add provider-specific agent adapters.
 
 **Current:** `AgentRuntime` interface in `AgentRuntime.ts` imports `@truefoundry/trueforge-sdk` types (`ApprovalDecision`, `TurnDoneEventState`, `TurnUpdateEventState`). `TrueForgeRuntime` is the only adapter. The interface is biased toward TrueForge's session/turn paradigm.
-
-**OPEN — OWNER DECISION REQUIRED:** Redesign `AgentRuntime` to remove TrueForge type dependencies. Should `sendTurn` become `sendMessage` with a structured `Message` type instead of raw text?
 
 ### 3.2 Agent Lifecycle
 
 **Target (per agent):**
-1. **Bootstrap:** Load tool manifest, connect to provider endpoint, authenticate.
+1. **Bootstrap:** Load the TrueForge agent and tool configuration; connect to the configured TrueForge instance.
 2. **Configure:** Set mode (thinking/tool), budget, permissions.
-3. **Execute:** Receive intent spec, run turn(s) using provider, stream events back.
+3. **Execute:** Receive intent spec, run turn(s) through TrueForge, stream events back.
 4. **Complete:** Return final output and usage report. Agent self-declares completion or failure.
 5. **Teardown:** Release resources, disconnect.
 
@@ -236,10 +209,10 @@ When slot available: scheduler produces WorkOrder {
 }
        │
        ▼
-Execution layer receives WorkOrder, selects agent adapter
+Execution layer receives WorkOrder and submits it through TrueForge
        │
        ▼
-Agent adapter connects to provider, runs turn(s)
+TrueForge runs the configured agent and model
        │
        ▼
 Events stream back through execution layer to control layer
@@ -284,7 +257,7 @@ The current flow has no intent spec, no scheduler queue, no workspace snapshot, 
 | Workspace snapshots | Deterministic point-in-time state | `OPEN — OWNER DECISION REQUIRED` | Not implemented |
 | Provenance log | Append-only audit trail | SQLite (new table) | Not implemented (in-memory only) |
 | Tool registry | Tool manifests and permissions | `OPEN — OWNER DECISION REQUIRED` | Not implemented (ad-hoc) |
-| User config | Provider config, preferences | VS Code settings (existing) | VS Code settings, implemented |
+| User config | TrueForge connection and agent settings | VS Code settings (existing) | VS Code settings, implemented |
 
 ---
 
@@ -300,7 +273,7 @@ src/
     provenance/             # ProvenanceRecorder (append-only log)
   execution/                # Execution Layer
     runtime/                # AgentRuntime interface
-    adapters/               # Provider adapters (TrueForge, etc.)
+    adapters/               # TrueForge SDK adapter
     tools/                  # Central ToolRegistry
   user/                     # User-Facing Layer
     webview/                # View providers (existing GenericViewProvider pattern)

@@ -5,4 +5,4 @@
 5) Complete UI first for proper user flow definition.
 6) Use the complete features of TrueForge.
 7) DO NOT WASTE TIME ON ACCOUNTS OR LOGIN
-8) Make sure to follow the truefoundry PDF PS more than anything else.
+8) Follow `docs/PRODUCT_CONSTITUTION.md` as the source of truth. Competition documents are supplementary references and do not override it.

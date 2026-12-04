@@ -1,6 +1,8 @@
 # Feature backlog
 
-Basis: `docs/TODO.md`, the acceptance gates in `docs/PRODUCT_DECISIONS.md`, and a code survey of this branch (`dark`, based on `skparthiv-trueforge-integration-audit` at `5d39f5c`). Items cite the file or doc they come from; nothing here is assumed about TrueForge or VS Code APIs without a source in the repo.
+Product scope derives from `docs/PRODUCT_CONSTITUTION.md` and owner-approved decisions. Competition documents are supplementary traceability, not product authority.
+
+Implementation notes reflect a code survey of `skparthiv-trueforge-integration-audit` at `5d39f5c`. Treat those status claims as historical relative to `e0c2304`; refresh the survey before relying on them as current.
 
 ## Already implemented (present in source)
 
@@ -52,7 +54,7 @@ Basis: `docs/TODO.md`, the acceptance gates in `docs/PRODUCT_DECISIONS.md`, and 
 18. **Green local checks on this branch:** `npm test`, `npx tsc --noEmit`, `npm run build`.
 19. **Flask Tasks A, B, C** at their required commits (acceptance gates; external milestones).
 
-## Prerequisites / current blockers
+## Prerequisites / blockers recorded by last smoke run
 
-- Local TrueForge server with a saved agent and the Qwen3.5 9B model listed. The smoke run found only `dead-endpoint/dead-model` and `ollama/qwen2.5-coder:7b-instruct` (`docs/SMOKE_RESULTS.md`). This blocks items 13–17.
-- Push credentials for the `darklordgit29-ship-it` GitHub profile. Repo-local git identity is set to that profile; the macOS keychain holds no credential for it and `gh` is authenticated only as `basanth-p`. This blocks publishing commits from this branch.
+- The 2026-11-04 smoke run found no saved agent or Qwen3.5 9B model in TrueForge; it listed only `dead-endpoint/dead-model` and `ollama/qwen2.5-coder:7b-instruct` (`docs/SMOKE_RESULTS.md`). Recheck this prerequisite before treating it as current.
+- Publishing credentials are environment-specific. Configure them outside tracked product documentation.

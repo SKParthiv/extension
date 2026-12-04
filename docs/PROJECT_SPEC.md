@@ -79,7 +79,7 @@ Context assembly selects entries based on relevance, budget, and verification st
 - Explicit scheduling: work items are sequenced through a deterministic scheduler that respects dependencies, priorities, and permissions.
 - Logging every input, decision, and output for replay.
 
-**Current:** No deterministic scheduling exists. Context assembly uses `assembleContext` with budget constraints but does not guarantee deterministic selection (files are loaded asynchronously, ordering depends on VS Code file system enumeration). No replay mechanism. No input state snapshot.
+**Current:** No deterministic scheduling exists. `ContextSelector` returns the same selection for the same ordered candidates and budget. End-to-end assembly is not reproducible when asynchronous workspace discovery supplies a different candidate order. Stable candidate discovery is still required by the Constitution's determinism rule. No replay mechanism or input state snapshot exists.
 
 ## 6. Agentic Execution
 
@@ -91,11 +91,11 @@ Context assembly selects entries based on relevance, budget, and verification st
 - Streams progress events (tool calls, model messages, completion).
 - Never modifies the intent specification.
 - Reports results and provenance back to the control layer.
-- Is provider-independent — the same abstraction works with TrueForge, OpenAI, Anthropic, or local models.
+- Uses TrueForge for the agent loop and model interaction. Users configure the model/provider in TrueForge; the extension does not call model providers directly.
 
 Multiple agents may work concurrently or sequentially on different work items, coordinated by the scheduler.
 
-**Current:** A single `TrueForgeRuntime` wraps the TrueForge SDK. Execution is tightly coupled to TrueForge's session/turn/stream model. The `NotTheLeastController` manages event routing directly. There is no provider abstraction — changing the agent backend requires rewriting `TrueForgeRuntime`. Agent capabilities are not enumerated or abstracted. No multi-agent coordination exists.
+**Current:** A single `TrueForgeRuntime` wraps the TrueForge SDK. Execution is coupled to TrueForge's session/turn/stream model by design. Model/provider changes belong in TrueForge configuration, not in an extension-owned provider adapter. The `NotTheLeastController` manages event routing directly. Agent capabilities are not enumerated or abstracted. No multi-agent coordination exists.
 
 **OPEN — OWNER DECISION REQUIRED:** Should multi-agent coordination be in-scope for v1?
 
@@ -135,22 +135,13 @@ All views are driven by the deterministic control layer, not by ad-hoc agent out
 
 **OPEN — OWNER DECISION REQUIRED:** Should the Chat view evolve to an intent composition interface with structured fields for objectives, constraints, and acceptance criteria?
 
-## 9. Provider Independence
+## 9. TrueForge and Model Configuration
 
-**Constitution basis:** § 1 — abstracts agents and execution.
+**Constitution basis:** § 1 — abstracts agents and execution. § 2.3 — the execution layer decides how to accomplish the defined objective.
 
-**Target:** The execution layer defines a generic `AgentRuntime` interface that any provider can implement. The control layer never imports provider-specific SDKs. Provider configuration is:
-- Provider name (e.g., `trueforge`, `openai`, `anthropic`, `local-qwen`).
-- Endpoint URL.
-- Authentication (token, API key, or none for local).
-- Model name (for providers that expose model selection).
-- Capability manifest (tools enabled, mode support, streaming support).
+**Target:** The extension connects to TrueForge through the verified SDK. TrueForge owns model/provider configuration and the agent loop. Switching models happens in TrueForge; the extension does not implement direct provider clients.
 
-Switching providers requires only configuration changes.
-
-**Current:** `AgentRuntime` is an abstract interface in `AgentRuntime.ts` with methods `createSession`, `sendTurn`, `setMode`, `getMode`, `getConnectionState`, `resetSession`, `cancel`, `respondToApproval`, `onEvent`. `TrueForgeRuntime` is the sole implementation. The interface is biased toward TrueForge's session/turn paradigm (e.g., `sessionId` in every event, `respondToApproval` tied to TrueForge's `ApprovalDecision` type). Provider independence is aspirational but not yet achieved.
-
-**OPEN — OWNER DECISION REQUIRED:** Should the `AgentRuntime` interface be redesigned to be provider-agnostic (removing TrueForge-specific types)? What is the priority order for additional providers (OpenAI, Anthropic, local model via MCP)?
+**Current:** `TrueForgeRuntime` is the sole runtime implementation and wraps the TrueForge SDK. The extension does not call a model provider directly.
 
 ---
 
@@ -162,10 +153,10 @@ Switching providers requires only configuration changes.
 | Workspace abstraction | Unified, deterministic model with hash-verified snapshots | Ad-hoc VS Code API calls |
 | Knowledge management | Facts/assumptions/inferences/decisions with verification status | Flat context blocks with free-text provenance |
 | Deterministic control | Reproducible state snapshots, deterministic scheduling, replay | No scheduling, non-deterministic assembly |
-| Agent execution | Provider-independent runtime, multi-agent coordination | Single TrueForge runtime, tight coupling |
+| Agent execution | TrueForge-owned agent loop; model configured in TrueForge | Single TrueForge runtime |
 | Verification & provenance | Append-only log, intent-linked proposals, persisted | In-memory undo, proposals not linked to intents |
 | User experience | Intent composition, work item view, provenance log | Reactive streaming views, no work item view |
-| Provider abstraction | Generic interface, config-driven provider selection | TrueForge-biased interface, single implementation |
+| Model configuration | Managed by TrueForge | TrueForge SDK is the only runtime integration |
 
 ---
 

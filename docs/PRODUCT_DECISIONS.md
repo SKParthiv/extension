@@ -1,5 +1,7 @@
 # Product decisions
 
+This file records implementation-level decisions. It does not amend or override `PRODUCT_CONSTITUTION.md`.
+
 ## Settled decisions
 
 - Build an original VS Code extension; do not clone or fork Cline as the product.
@@ -26,6 +28,8 @@
 - Do not download models or activate paid fallback without approval.
 
 ## Acceptance gates
+
+These gates track implementation work. Competition tasks are supplementary checks and do not define or override product scope.
 
 - [ ] Inline edit through a real editor selection and native diff review.
 - [ ] Agent mode discovers and changes at least three files without user-named implementation files.
